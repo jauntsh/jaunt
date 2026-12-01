@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, it } from "vitest";
+import { SqliteDatabase } from "@jaunt/server";
 import { fixture } from "./fixture.js";
 
 const exec = promisify(execFile);
@@ -21,8 +22,8 @@ async function stopSocket(path: string) {
   });
 }
 
-it("boots, saves, lists, resumes and removes through the CLI", async () => {
-  const env = await fixture();
+it.each(["PostgreSQL", "SQLite"])("boots, saves, lists, resumes and removes through the CLI with %s", async (backend) => {
+  const env = backend === "SQLite" ? await fixture({ db: new SqliteDatabase(":memory:") }) : await fixture();
   const dir = await mkdtemp(join(tmpdir(), "jaunt-cli-"));
   const run = async (...args: string[]) => JSON.parse((await exec(process.execPath, [cli, ...args, "--json"], {
     env: { ...process.env, JAUNT_API: env.apiUrl, JAUNT_TOKEN: env.token, JAUNT_CONFIG_DIR: dir }, timeout: 20_000,

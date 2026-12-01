@@ -5,10 +5,10 @@ import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import { Database, makeServer } from "@jaunt/server";
-import type { ChunkStore } from "@jaunt/server";
+import type { ChunkStore, SqliteDatabase } from "@jaunt/server";
 import type { StoredManifest } from "@jaunt/shared";
 
-type TestEnvironment = {
+type TestEnvironment<Db = Database> = {
   app: Awaited<ReturnType<typeof makeServer>>;
   apiUrl: string;
   token: string;
@@ -17,17 +17,23 @@ type TestEnvironment = {
   chunks: Map<string, Buffer>;
   manifests: Map<string, StoredManifest>;
   stats: { puts: number; gets: number; failAfter: number };
-  db: Database;
+  db: Db;
   storage: ChunkStore;
   close(): Promise<void>;
 };
 
-export async function fixture(options: { rateMbps?: number; web?: boolean; storage?: ChunkStore; objectOrigins?: string[] } = {}): Promise<TestEnvironment> {
+type FixtureOptions = { rateMbps?: number; web?: boolean; storage?: ChunkStore; objectOrigins?: string[] };
+
+export function fixture(options: FixtureOptions & { db: SqliteDatabase }): Promise<TestEnvironment<SqliteDatabase>>;
+export function fixture(options?: FixtureOptions): Promise<TestEnvironment>;
+export async function fixture(
+  options: FixtureOptions & { db?: SqliteDatabase } = {},
+): Promise<TestEnvironment<Database | SqliteDatabase>> {
   const nativeUrl = process.env.JAUNT_TEST_DATABASE;
-  const pg = nativeUrl ? undefined : await PGlite.create();
+  const pg = options.db || nativeUrl ? undefined : await PGlite.create();
   const pgServer = pg ? new PGLiteSocketServer({ db: pg, host: "127.0.0.1", port: 0 }) : undefined;
   await pgServer?.start();
-  const db = new Database(nativeUrl ?? ("postgres://postgres@" + pgServer!.getServerConn() + "/postgres"), nativeUrl ? 10 : 1);
+  const db = options.db ?? new Database(nativeUrl ?? ("postgres://postgres@" + pgServer!.getServerConn() + "/postgres"), nativeUrl ? 10 : 1);
   const chunks = new Map<string, Buffer>();
   const manifests = new Map<string, StoredManifest>();
   const secret = randomBytes(32);

@@ -1,4 +1,4 @@
-import { Database, makeServer, s3Store } from "./index.js";
+import { Database, SqliteDatabase, makeServer, s3Store } from "./index.js";
 import { ec2Hosts } from "./ec2.js";
 import { fileURLToPath } from "node:url";
 
@@ -8,7 +8,9 @@ function env(name: string) {
   return value;
 }
 
-const db = new Database(env("DATABASE_URL"));
+const sqlitePath = process.env.JAUNT_SQLITE_PATH;
+if (sqlitePath && process.env.DATABASE_URL) throw new Error("Set either JAUNT_SQLITE_PATH or DATABASE_URL");
+const db = sqlitePath ? new SqliteDatabase(sqlitePath) : new Database(env("DATABASE_URL"));
 const storage = s3Store({
   bucket: env("JAUNT_BUCKET"), endpoint: process.env.JAUNT_S3_ENDPOINT,
   region: process.env.JAUNT_S3_REGION ?? (process.env.JAUNT_S3_ENDPOINT ? "auto" : process.env.AWS_REGION ?? "us-east-1"),

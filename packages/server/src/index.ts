@@ -16,6 +16,7 @@ import { resumePage } from "./web.js";
 import type { ResumePageOptions } from "./web.js";
 
 export { Database } from "./db.js";
+export { SqliteDatabase } from "./sqlite.js";
 export type { Coordinator } from "./db.js";
 export type { HostProvider } from "./hosts.js";
 export { s3Store, chunkKey } from "./storage.js";

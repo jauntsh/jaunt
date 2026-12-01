@@ -79,7 +79,7 @@ See the [SDK notes](docs/self-hosting.md#sdk-notes) for browser and disk setup.
 
 - **Runtime.** unkernel captures and restores Linux state. Restore requires a matching kernel build, CPU count, and device configuration.
 - **Storage.** Jaunt compresses and encrypts checkpoints by default and uploads changed chunks to S3-compatible storage. The browser fetches checkpoint packs directly with presigned URLs.
-- **Ownership.** PostgreSQL tracks the latest checkpoint and the writer lease. The source pauses during a handoff. Applications re-establish TCP connections after restore.
+- **Ownership.** PostgreSQL or SQLite tracks the latest checkpoint and the writer lease. The source pauses during a handoff. Applications re-establish TCP connections after restore.
 
 ## Development
 

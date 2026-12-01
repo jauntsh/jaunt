@@ -1,6 +1,6 @@
 # Self-hosting Jaunt
 
-The Jaunt server manages machine metadata and leases in PostgreSQL. It stores checkpoints in a private S3-compatible bucket. Add a host agent if you want to move a running guest to another host.
+The Jaunt server manages machine metadata and leases in PostgreSQL or SQLite. It stores checkpoints in a private S3-compatible bucket. Add a host agent if you want to move a running guest to another host.
 
 ## Start the server
 
@@ -8,7 +8,8 @@ Use Node.js 24+ and pnpm 10. Run `pnpm install --frozen-lockfile` and `pnpm buil
 
 | Variable | Value |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string |
+| `DATABASE_URL` | PostgreSQL connection string. Set this or `JAUNT_SQLITE_PATH`. |
+| `JAUNT_SQLITE_PATH` | Absolute path to a SQLite file on a persistent local volume |
 | `JAUNT_OWNER_TOKENS` | JSON mapping of owner names to generated API tokens |
 | `JAUNT_BUCKET` | Private S3-compatible bucket |
 | `JAUNT_S3_REGION` | Bucket region. Use `auto` for R2. |
@@ -18,6 +19,15 @@ Use Node.js 24+ and pnpm 10. Run `pnpm install --frozen-lockfile` and `pnpm buil
 | `JAUNT_WEB_DIR` | Browser assets directory. Defaults to `web/dist`. Use `off` for API-only deployments. |
 | `JAUNT_WEB_OBJECT_ORIGINS` | Optional comma-separated S3 and HTTP base-image origins. HTTPS origins are allowed by default. |
 | `JAUNT_HOST_TOKENS` | Optional JSON list of `{ "id", "owner", "token" }` for manually registered hosts |
+
+SQLite works with a single control-plane instance on persistent local disk. To use it, create the parent directory and set `JAUNT_SQLITE_PATH` in place of `DATABASE_URL`. Both backends use the same object storage settings.
+
+```sh
+mkdir -p .jaunt
+export JAUNT_SQLITE_PATH="$PWD/.jaunt/jaunt.sqlite"
+```
+
+Start the server after setting the environment variables for your deployment.
 
 ```sh
 pnpm --filter @jaunt/server start
@@ -104,12 +114,12 @@ Share links open in the browser or via `jaunt.openShare(link)` and expire after 
 - Pack records use AES-GCM with a fresh nonce per record. Incremental saves can reuse encrypted records. Terminal state is inside encrypted kernel chunks.
 - The encrypted manifest body contains memory and disk layout, image URLs, and the pack index. The cleartext envelope identifies the machine, checkpoint sequence, parent, and runtime build.
 - The host agent receives the machine key in an envelope encrypted to its session key. The control plane signs direct uploads and downloads.
-- PostgreSQL updates the latest pointer only when the writer lease and previous head match. Registration and garbage collection lock the same machine row. An active lease protects packs, as does a registration in the last hour.
+- The coordinator updates the latest pointer only when the writer lease and previous head match. PostgreSQL locks the machine row. SQLite uses an immediate write transaction. An active lease and recent uploads protect packs from collection.
 - The server accepts a `Coordinator`, `ChunkStore`, and optional `HostProvider`. The shared backend tests cover signed object I/O, lease races, stale writers, and failed handoffs.
 
 ## Integration tests and benchmarks
 
-`pnpm test` uses PGlite over the PostgreSQL wire protocol and a separate local HTTP object store. Set `JAUNT_TEST_DATABASE` to an isolated native PostgreSQL database to test with its connection pool.
+`pnpm test` exercises both coordinators with a local HTTP object store. PostgreSQL tests use PGlite over the PostgreSQL wire protocol by default. Set `JAUNT_TEST_DATABASE` to test against an isolated native PostgreSQL database.
 
 Playwright covers restores in both directions between Node.js and Chromium.
 
