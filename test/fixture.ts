@@ -4,9 +4,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
-import { Database, makeServer } from "@jaunt/server";
-import type { ChunkStore, SqliteDatabase } from "@jaunt/server";
-import type { StoredManifest } from "@jaunt/shared";
+import { Database, makeServer } from "@jauntsh/server";
+import type { ChunkStore, SqliteDatabase } from "@jauntsh/server";
+import type { StoredManifest } from "@jauntsh/shared";
 
 type TestEnvironment<Db = Database> = {
   app: Awaited<ReturnType<typeof makeServer>>;

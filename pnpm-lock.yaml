@@ -14,16 +14,16 @@ importers:
       '@electric-sql/pglite-socket':
         specifier: ^0.3.1
         version: 0.3.1(@electric-sql/pglite-age@0.1.1(@electric-sql/pglite@0.6.1))(@electric-sql/pglite-pg_hashids@0.1.1(@electric-sql/pglite@0.6.1))(@electric-sql/pglite-pg_ivm@0.1.1(@electric-sql/pglite@0.6.1))(@electric-sql/pglite-pg_textsearch@0.1.1(@electric-sql/pglite@0.6.1))(@electric-sql/pglite-pg_uuidv7@0.1.1(@electric-sql/pglite@0.6.1))(@electric-sql/pglite-pgtap@0.1.1(@electric-sql/pglite@0.6.1))(@electric-sql/pglite-pgvector@0.1.1(@electric-sql/pglite@0.6.1))(@electric-sql/pglite@0.6.1)
-      '@jaunt/agent':
+      '@jauntsh/agent':
         specifier: workspace:*
         version: link:packages/agent
-      '@jaunt/sdk':
+      '@jauntsh/sdk':
         specifier: workspace:*
         version: link:packages/sdk
-      '@jaunt/server':
+      '@jauntsh/server':
         specifier: workspace:*
         version: link:packages/server
-      '@jaunt/shared':
+      '@jauntsh/shared':
         specifier: workspace:*
         version: link:packages/shared
       '@playwright/test':
@@ -62,10 +62,10 @@ importers:
 
   packages/agent:
     dependencies:
-      '@jaunt/sdk':
+      '@jauntsh/sdk':
         specifier: workspace:*
         version: link:../sdk
-      '@jaunt/shared':
+      '@jauntsh/shared':
         specifier: workspace:*
         version: link:../shared
       unkernel:
@@ -81,10 +81,10 @@ importers:
 
   packages/cli:
     dependencies:
-      '@jaunt/sdk':
+      '@jauntsh/sdk':
         specifier: workspace:*
         version: link:../sdk
-      '@jaunt/shared':
+      '@jauntsh/shared':
         specifier: workspace:*
         version: link:../shared
       citty:
@@ -106,7 +106,7 @@ importers:
       '@bokuweb/zstd-wasm':
         specifier: ^0.0.27
         version: 0.0.27
-      '@jaunt/shared':
+      '@jauntsh/shared':
         specifier: workspace:*
         version: link:../shared
       hash-wasm:
@@ -130,7 +130,7 @@ importers:
       '@fastify/cors':
         specifier: ^11.0.0
         version: 11.4.3
-      '@jaunt/shared':
+      '@jauntsh/shared':
         specifier: workspace:*
         version: link:../shared
       fastify:

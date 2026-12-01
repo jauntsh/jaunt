@@ -4,8 +4,8 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { CheckpointDisk, Jaunt } from "@jaunt/sdk";
-import { nodeCodec, nodeKernel } from "@jaunt/sdk/node";
+import { CheckpointDisk, Jaunt } from "@jauntsh/sdk";
+import { nodeCodec, nodeKernel } from "@jauntsh/sdk/node";
 import { createKernel } from "unkernel/node";
 import { fixture } from "../fixture.js";
 
@@ -23,7 +23,7 @@ test.beforeAll(async () => {
     entryPoints: [fileURLToPath(new URL("./browser.ts", import.meta.url))],
     format: "esm", platform: "browser", bundle: true, write: false,
   });
-  const sdkRequire = createRequire(import.meta.resolve("@jaunt/sdk"));
+  const sdkRequire = createRequire(import.meta.resolve("@jauntsh/sdk"));
   const codecWasm = new URL("../web/zstd.wasm", "file://" + sdkRequire.resolve("@bokuweb/zstd-wasm"));
   const [wasm, zstd] = await Promise.all([
     readFile(new URL(import.meta.resolve("unkernel/unkernel.wasm"))), readFile(codecWasm),

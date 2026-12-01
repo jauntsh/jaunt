@@ -48,11 +48,11 @@ Machine links follow the latest committed checkpoint. Share links pin an immutab
 
 ## TypeScript SDK
 
-Use `@jaunt/sdk` to checkpoint and restore an [unkernel](https://github.com/pithings/unkernel) guest.
+Use `@jauntsh/sdk` to checkpoint and restore an [unkernel](https://github.com/pithings/unkernel) guest.
 
 ```ts
-import { CheckpointDisk, Jaunt } from "@jaunt/sdk";
-import { nodeCodec, nodeKernel } from "@jaunt/sdk/node";
+import { CheckpointDisk, Jaunt } from "@jauntsh/sdk";
+import { nodeCodec, nodeKernel } from "@jauntsh/sdk/node";
 import { createKernel } from "unkernel/node";
 
 const kernel = await nodeKernel();

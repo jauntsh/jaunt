@@ -1,4 +1,4 @@
-import { storedManifestSchema } from "@jaunt/shared";
+import { storedManifestSchema } from "@jauntsh/shared";
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";

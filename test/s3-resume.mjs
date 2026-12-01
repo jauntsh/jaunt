@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { fixture } from "./fixture.ts";
 import { verifyBackendContract } from "./backend-contract.ts";
-import { s3Store } from "@jaunt/server";
-import { CheckpointDisk, Jaunt } from "@jaunt/sdk";
-import { nodeCodec, nodeKernel } from "@jaunt/sdk/node";
+import { s3Store } from "@jauntsh/server";
+import { CheckpointDisk, Jaunt } from "@jauntsh/sdk";
+import { nodeCodec, nodeKernel } from "@jauntsh/sdk/node";
 import { createKernel } from "unkernel/node";
 
 const bucket = process.env.JAUNT_TEST_S3_BUCKET;

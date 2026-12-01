@@ -1,10 +1,10 @@
 import { parentPort, workerData } from "node:worker_threads";
 import { NetStack, wispBackend } from "unkernel/node";
 import type { KernelSnapshot, NetBackend, Pty } from "unkernel/node";
-import { Jaunt } from "@jaunt/sdk";
-import type { Machine } from "@jaunt/sdk";
-import { nodeCodec, nodeRuntimeLoader } from "@jaunt/sdk/node";
-import type { HostMessage, HostOperation } from "@jaunt/shared";
+import { Jaunt } from "@jauntsh/sdk";
+import type { Machine } from "@jauntsh/sdk";
+import { nodeCodec, nodeRuntimeLoader } from "@jauntsh/sdk/node";
+import type { HostMessage, HostOperation } from "@jauntsh/shared";
 
 type Command = HostOperation & { requestId?: string };
 const port = parentPort!;

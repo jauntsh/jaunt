@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { WebSocket } from "ws";
-import type { HostMessage, HostOperation } from "@jaunt/shared";
+import type { HostMessage, HostOperation } from "@jauntsh/shared";
 import { HttpError } from "./db.js";
 
 type Pending = { resolve: (result: unknown) => void; reject: (error: Error) => void; timer: NodeJS.Timeout };

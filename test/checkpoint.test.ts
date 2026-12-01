@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { CheckpointDisk, Jaunt, describeImage, fetchDistroImage, wasmCodec } from "@jaunt/sdk";
-import type { Machine, RestoreRuntime } from "@jaunt/sdk";
-import { nodeCodec, nodeKernel, nodeRuntimeLoader } from "@jaunt/sdk/node";
+import { CheckpointDisk, Jaunt, describeImage, fetchDistroImage, wasmCodec } from "@jauntsh/sdk";
+import type { Machine, RestoreRuntime } from "@jauntsh/sdk";
+import { nodeCodec, nodeKernel, nodeRuntimeLoader } from "@jauntsh/sdk/node";
 import { createKernel, directBackend } from "unkernel/node";
 import type { Pty } from "unkernel/node";
-import { connectAgent } from "@jaunt/agent";
+import { connectAgent } from "@jauntsh/agent";
 import { WebSocket } from "ws";
 import { mkdir, mkdtemp, rm, symlink } from "node:fs/promises";
 import { dirname, join } from "node:path";

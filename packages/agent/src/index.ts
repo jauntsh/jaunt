@@ -1,7 +1,7 @@
 import { Worker } from "node:worker_threads";
 import { WebSocket } from "ws";
-import { makeHostKey, unwrapKey } from "@jaunt/sdk";
-import type { HostMessage, HostOperation } from "@jaunt/shared";
+import { makeHostKey, unwrapKey } from "@jauntsh/sdk";
+import type { HostMessage, HostOperation } from "@jauntsh/shared";
 
 type Command = HostOperation & { requestId?: string };
 type AgentOptions = {

@@ -1,4 +1,4 @@
-import type { StoredManifest } from "@jaunt/shared";
+import type { StoredManifest } from "@jauntsh/shared";
 
 export type Value = string | number | boolean | null;
 export const forUpdate = Symbol("row lock");

@@ -1,5 +1,5 @@
-import { CHUNK_SIZE, MAX_PACK_BYTES, URL_BATCH } from "@jaunt/shared";
-import type { Manifest, PackLocation } from "@jaunt/shared";
+import { CHUNK_SIZE, MAX_PACK_BYTES, URL_BATCH } from "@jauntsh/shared";
+import type { Manifest, PackLocation } from "@jauntsh/shared";
 import { ChunkCodec, digest } from "./codec.js";
 import { concurrent } from "./transport.js";
 import type { Api } from "./transport.js";

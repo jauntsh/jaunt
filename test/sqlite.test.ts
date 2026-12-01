@@ -3,9 +3,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { SqliteDatabase } from "@jaunt/server";
-import { UNKERNEL_VERSION } from "@jaunt/shared";
-import type { SealedManifest } from "@jaunt/shared";
+import { SqliteDatabase } from "@jauntsh/server";
+import { UNKERNEL_VERSION } from "@jauntsh/shared";
+import type { SealedManifest } from "@jauntsh/shared";
 import { fixture } from "./fixture.js";
 import { verifyBackendContract } from "./backend-contract.js";
 

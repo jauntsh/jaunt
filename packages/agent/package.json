@@ -1,5 +1,5 @@
 {
-  "name": "@jaunt/agent",
+  "name": "@jauntsh/agent",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,8 +7,8 @@
   "files": ["dist"],
   "scripts": { "build": "tsc -p tsconfig.json", "start": "node dist/main.js" },
   "dependencies": {
-    "@jaunt/sdk": "workspace:*",
-    "@jaunt/shared": "workspace:*",
+    "@jauntsh/sdk": "workspace:*",
+    "@jauntsh/shared": "workspace:*",
     "unkernel": "0.3.0-261130-3ef745b",
     "ws": "^8.18.0"
   },

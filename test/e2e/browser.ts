@@ -1,4 +1,4 @@
-import { CheckpointDisk, Jaunt } from "@jaunt/sdk";
+import { CheckpointDisk, Jaunt } from "@jauntsh/sdk";
 import { createKernel, loadKernelModule } from "unkernel";
 
 declare global {

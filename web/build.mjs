@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 const dist = new URL("./dist/", import.meta.url);
-const sdkRequire = createRequire(import.meta.resolve("@jaunt/sdk"));
+const sdkRequire = createRequire(import.meta.resolve("@jauntsh/sdk"));
 await mkdir(dist, { recursive: true });
 await Promise.all([
   copyFile(new URL("./index.html", import.meta.url), new URL("index.html", dist)),

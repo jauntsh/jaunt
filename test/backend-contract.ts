@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { CHUNK_SIZE, UNKERNEL_VERSION } from "@jaunt/shared";
-import type { ChunkStore, Coordinator } from "@jaunt/server";
-import type { Lease, Manifest } from "@jaunt/shared";
+import { CHUNK_SIZE, UNKERNEL_VERSION } from "@jauntsh/shared";
+import type { ChunkStore, Coordinator } from "@jauntsh/server";
+import type { Lease, Manifest } from "@jauntsh/shared";
 
 export async function verifyBackendContract(db: Coordinator, store: ChunkStore) {
   const owner = "contract-" + randomUUID();

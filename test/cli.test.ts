@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, it } from "vitest";
-import { SqliteDatabase } from "@jaunt/server";
+import { SqliteDatabase } from "@jauntsh/server";
 import { fixture } from "./fixture.js";
 
 const exec = promisify(execFile);

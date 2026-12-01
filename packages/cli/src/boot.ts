@@ -1,9 +1,9 @@
-import { UNKERNEL_VERSION } from "@jaunt/shared";
-import { CheckpointDisk, describeImage, fetchDistroImage } from "@jaunt/sdk";
-import type { Jaunt } from "@jaunt/sdk";
-import { nodeKernel } from "@jaunt/sdk/node";
+import { UNKERNEL_VERSION } from "@jauntsh/shared";
+import { CheckpointDisk, describeImage, fetchDistroImage } from "@jauntsh/sdk";
+import type { Jaunt } from "@jauntsh/sdk";
+import { nodeKernel } from "@jauntsh/sdk/node";
 import { createKernel, directBackend } from "unkernel/node";
-import type { HttpBaseRef } from "@jaunt/shared";
+import type { HttpBaseRef } from "@jauntsh/shared";
 
 const release = "https://github.com/pithings/unkernel/releases/download/v" + UNKERNEL_VERSION + "/";
 

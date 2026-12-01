@@ -1,5 +1,5 @@
-import { LEASE_MS, RENEW_MS, labelSchema, objectIds, shareIdSchema, storedManifestSchema } from "@jaunt/shared";
-import type { CheckpointInfo, HttpBaseRef, Lease, MachineStatus, Manifest, Progress } from "@jaunt/shared";
+import { LEASE_MS, RENEW_MS, labelSchema, objectIds, shareIdSchema, storedManifestSchema } from "@jauntsh/shared";
+import type { CheckpointInfo, HttpBaseRef, Lease, MachineStatus, Manifest, Progress } from "@jauntsh/shared";
 import type { CreateKernelOptions, KernelHandle, KernelSnapshot, SnapshotOptions } from "unkernel";
 import { downloadCheckpoint, uploadCheckpoint } from "./checkpoint.js";
 import { ChunkCodec, keyBytes, newKey, wasmCodec, wrapKey } from "./codec.js";

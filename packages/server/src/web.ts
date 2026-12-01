@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { FastifyInstance, FastifyReply } from "fastify";
-import { idSchema, shareIdSchema } from "@jaunt/shared";
+import { idSchema, shareIdSchema } from "@jauntsh/shared";
 
 export type ResumePageOptions = { directory: string; objectOrigins?: string[] };
 

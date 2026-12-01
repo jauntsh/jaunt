@@ -1,5 +1,5 @@
-import { CHUNK_SIZE, manifestSchema, objectIds } from "@jaunt/shared";
-import type { Chunks, HttpBaseRef, Manifest, Progress } from "@jaunt/shared";
+import { CHUNK_SIZE, manifestSchema, objectIds } from "@jauntsh/shared";
+import type { Chunks, HttpBaseRef, Manifest, Progress } from "@jauntsh/shared";
 import type { KernelSnapshot } from "unkernel";
 import { ChunkCodec, digest } from "./codec.js";
 import { CheckpointDisk } from "./disk.js";

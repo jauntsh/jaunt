@@ -2,7 +2,7 @@ import { constants, zstdCompressSync, zstdDecompressSync } from "node:zlib";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { UNKERNEL_VERSION, runtimeVersionSchema } from "@jaunt/shared";
+import { UNKERNEL_VERSION, runtimeVersionSchema } from "@jauntsh/shared";
 import * as unkernel from "unkernel/node";
 import type { Codec } from "./codec.js";
 import type { RestoreRuntime } from "./runtime.js";

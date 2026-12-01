@@ -2,8 +2,8 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
-import { Jaunt } from "@jaunt/sdk";
-import { nodeCodec, nodeRuntimeLoader } from "@jaunt/sdk/node";
+import { Jaunt } from "@jauntsh/sdk";
+import { nodeCodec, nodeRuntimeLoader } from "@jauntsh/sdk/node";
 import { directBackend, NetStack } from "unkernel/node";
 import type { KernelSnapshot } from "unkernel/node";
 

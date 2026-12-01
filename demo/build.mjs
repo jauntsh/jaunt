@@ -3,15 +3,15 @@ import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { CheckpointDisk, Jaunt } from "@jaunt/sdk";
-import { nodeCodec, nodeKernel } from "@jaunt/sdk/node";
+import { CheckpointDisk, Jaunt } from "@jauntsh/sdk";
+import { nodeCodec, nodeKernel } from "@jauntsh/sdk/node";
 import { createKernel } from "unkernel/node";
 import { fixture } from "../test/fixture.ts";
 import { proof, ready } from "./proof.mjs";
 
 const dist = new URL("./dist/", import.meta.url);
 await mkdir(dist, { recursive: true });
-const sdkRequire = createRequire(import.meta.resolve("@jaunt/sdk"));
+const sdkRequire = createRequire(import.meta.resolve("@jauntsh/sdk"));
 await Promise.all([
   copyFile(new URL("./index.html", import.meta.url), new URL("index.html", dist)),
   copyFile(new URL(import.meta.resolve("unkernel/unkernel.wasm")), new URL("unkernel.wasm", dist)),

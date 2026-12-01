@@ -7,7 +7,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import { client, remember, runtimeDir } from "./config.js";
 import type { Settings } from "./config.js";
 import { boot } from "./boot.js";
-import type { Machine } from "@jaunt/sdk";
+import type { Machine } from "@jauntsh/sdk";
 
 export type Job = { config: Settings } & (
   | { kind: "run"; name: string; distro: string; mem: number; network?: boolean }

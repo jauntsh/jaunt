@@ -1,12 +1,12 @@
 {
-  "name": "@jaunt/sdk",
+  "name": "@jauntsh/sdk",
   "version": "0.1.0",
   "description": "Checkpoint a running unkernel Linux machine and resume it in another tab, on another device, or in the cloud.",
   "keywords": ["unkernel", "linux", "wasm", "checkpoint", "snapshot", "live-migration", "browser"],
   "license": "MIT",
   "homepage": "https://www.jaunt.sh",
-  "repository": { "type": "git", "url": "git+https://github.com/denyszhak/jaunt.git", "directory": "packages/sdk" },
-  "bugs": "https://github.com/denyszhak/jaunt/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/jauntsh/jaunt.git", "directory": "packages/sdk" },
+  "bugs": "https://github.com/jauntsh/jaunt/issues",
   "type": "module",
   "exports": { ".": "./dist/index.js", "./node": "./dist/node.js" },
   "files": ["dist"],
@@ -14,7 +14,7 @@
   "publishConfig": { "access": "public" },
   "scripts": { "build": "tsc -p tsconfig.json" },
   "dependencies": {
-    "@jaunt/shared": "workspace:*",
+    "@jauntsh/shared": "workspace:*",
     "@bokuweb/zstd-wasm": "^0.0.27",
     "hash-wasm": "^4.12.0",
     "unkernel": "0.3.0-261130-3ef745b"

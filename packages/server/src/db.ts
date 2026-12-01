@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
-import { LEASE_MS } from "@jaunt/shared";
-import type { CheckpointInfo, Lease, MachineStatus, StoredManifest } from "@jaunt/shared";
+import { LEASE_MS } from "@jauntsh/shared";
+import type { CheckpointInfo, Lease, MachineStatus, StoredManifest } from "@jauntsh/shared";
 import type { ChunkStore } from "./storage.js";
 import { forUpdate, query } from "./db-query.js";
 import type { Connection, Query, Value } from "./db-query.js";

@@ -1,4 +1,4 @@
-import { UNKERNEL_VERSION } from "@jaunt/shared";
+import { UNKERNEL_VERSION } from "@jauntsh/shared";
 import { decodeSnapshot, encodeSnapshot } from "unkernel";
 import type { CreateKernelOptions, KernelHandle } from "unkernel";
 

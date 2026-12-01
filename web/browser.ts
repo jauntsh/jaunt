@@ -1,12 +1,12 @@
-import { UNKERNEL_VERSION, idSchema, shareIdSchema } from "@jaunt/shared";
-import type { Manifest } from "@jaunt/shared";
+import { UNKERNEL_VERSION, idSchema, shareIdSchema } from "@jauntsh/shared";
+import type { Manifest } from "@jauntsh/shared";
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { checkSupport, createKernel, decodeSnapshot, encodeSnapshot, loadKernelModule } from "unkernel";
 import type { KernelHandle, KernelSnapshot } from "unkernel";
-import { ApiError, Jaunt } from "@jaunt/sdk";
-import type { Machine, Progress } from "@jaunt/sdk";
+import { ApiError, Jaunt } from "@jauntsh/sdk";
+import type { Machine, Progress } from "@jauntsh/sdk";
 
 const form = document.querySelector<HTMLFormElement>("#open")!;
 const credential = document.querySelector<HTMLInputElement>("#token")!;

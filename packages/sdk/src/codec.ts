@@ -1,7 +1,7 @@
 import { init, compress, decompress } from "@bokuweb/zstd-wasm";
 import { blake3 } from "hash-wasm";
-import { manifestSchema } from "@jaunt/shared";
-import type { KeyEnvelope, Manifest, SealedManifest, StoredManifest } from "@jaunt/shared";
+import { manifestSchema } from "@jauntsh/shared";
+import type { KeyEnvelope, Manifest, SealedManifest, StoredManifest } from "@jauntsh/shared";
 
 type Bytes = Uint8Array<ArrayBuffer>;
 export type Codec = {

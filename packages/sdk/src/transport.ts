@@ -1,4 +1,4 @@
-import { URL_BATCH } from "@jaunt/shared";
+import { URL_BATCH } from "@jauntsh/shared";
 
 export class ApiError extends Error {
   constructor(readonly status: number, message: string) { super(message); }

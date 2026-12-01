@@ -1,5 +1,5 @@
-import { BASE_RANGE, BLOCK_SIZE, CHUNK_SIZE } from "@jaunt/shared";
-import type { DiskBaseRef, DiskManifest, HttpBaseRef } from "@jaunt/shared";
+import { BASE_RANGE, BLOCK_SIZE, CHUNK_SIZE } from "@jauntsh/shared";
+import type { DiskBaseRef, DiskManifest, HttpBaseRef } from "@jauntsh/shared";
 import { BaseDisk, CowDisk, SparseBase, bundledBoot, loadKernelModule, readKwsparse } from "unkernel";
 import type { DiskBase, OverlayStore } from "unkernel";
 import { createBLAKE3 } from "hash-wasm";

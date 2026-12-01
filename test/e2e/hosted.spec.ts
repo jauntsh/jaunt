@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { CheckpointDisk, Jaunt } from "@jaunt/sdk";
-import type { Machine } from "@jaunt/sdk";
-import { nodeCodec, nodeKernel } from "@jaunt/sdk/node";
+import { CheckpointDisk, Jaunt } from "@jauntsh/sdk";
+import type { Machine } from "@jauntsh/sdk";
+import { nodeCodec, nodeKernel } from "@jauntsh/sdk/node";
 import { createKernel } from "unkernel/node";
 import { fixture } from "../fixture.js";
 

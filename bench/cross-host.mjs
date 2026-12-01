@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { CheckpointDisk, Jaunt } from "@jaunt/sdk";
-import { nodeCodec, nodeKernel } from "@jaunt/sdk/node";
+import { CheckpointDisk, Jaunt } from "@jauntsh/sdk";
+import { nodeCodec, nodeKernel } from "@jauntsh/sdk/node";
 import { createKernel } from "unkernel/node";
 
 const { JAUNT_API: apiUrl, JAUNT_TOKEN: token, JAUNT_CROSS_HOST_LINK: link } = process.env;

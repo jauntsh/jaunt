@@ -30,7 +30,7 @@ export JAUNT_SQLITE_PATH="$PWD/.jaunt/jaunt.sqlite"
 Start the server after setting the environment variables for your deployment.
 
 ```sh
-pnpm --filter @jaunt/server start
+pnpm --filter @jauntsh/server start
 ```
 
 The server listens on `127.0.0.1:8787` by default. Put it behind HTTPS and configure the bucket’s CORS policy using [the example](../infra/r2/cors.json). Replace the example origin with the exact origin serving the browser page.
@@ -66,7 +66,7 @@ If a browser vanished with an expired lease, close the old tab before running `p
 Set `JAUNT_API`, `JAUNT_HOST_ID`, `JAUNT_HOST_TOKEN`, and `JAUNT_REGION` on a registered host.
 
 ```sh
-pnpm --filter @jaunt/agent start
+pnpm --filter @jauntsh/agent start
 ```
 
 Each host is assigned to one owner and runs one machine in a worker. For networked guests, set `JAUNT_GUEST_WISP` to a Wisp endpoint with an egress policy. The agent caps guest bytes and blocks port 25.
@@ -78,7 +78,7 @@ Install [`jaunt-reconnect`](../infra/guest/jaunt-reconnect) on the guest’s PAT
 Use the [launch template](../infra/aws/launch-template.yaml), [user data](../infra/aws/user-data.sh), and [control-plane IAM policy](../infra/aws/control-plane-policy.json).
 
 ```sh
-pnpm --filter @jaunt/agent deploy --prod --legacy .jaunt/agent-release
+pnpm --filter @jauntsh/agent deploy --prod --legacy .jaunt/agent-release
 ```
 
 Archive the deploy directory’s contents for user data. Set `JAUNT_AWS_ACCOUNT` and `JAUNT_EC2_REGIONS` on the server. The latter maps regions to `{ "launchTemplate": "lt-...", "identityCertificate": "PEM..." }`.
