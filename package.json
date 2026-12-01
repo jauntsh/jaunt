@@ -1,0 +1,38 @@
+{
+  "name": "jaunt-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "pnpm -r run build && node web/build.mjs",
+    "demo:build": "pnpm build && node demo/build.mjs",
+    "demo:serve": "node demo/serve.mjs",
+    "jaunt": "node packages/cli/dist/index.js",
+    "test": "pnpm build && tsc --noEmit && vitest run",
+    "test:browser": "pnpm build && playwright test",
+    "test:s3": "pnpm build && node test/s3-resume.mjs",
+    "test:cross-host": "pnpm build && node bench/cross-host.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-socket": "^0.3.1",
+    "@jaunt/agent": "workspace:*",
+    "@jaunt/sdk": "workspace:*",
+    "@jaunt/server": "workspace:*",
+    "@jaunt/shared": "workspace:*",
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24.0.0",
+    "@types/ws": "^8.18.2",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "~5.9.3",
+    "unkernel": "0.3.0-261130-3ef745b",
+    "unkernel-older": "npm:unkernel@0.3.0-261129-61519ce",
+    "vitest": "^4.0.0",
+    "ws": "^8.23.1"
+  }
+}

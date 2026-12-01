@@ -1,0 +1,16 @@
+{
+  "name": "jaunt",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "jaunt": "./dist/index.js" },
+  "scripts": { "build": "tsc -p tsconfig.json" },
+  "files": ["dist"],
+  "dependencies": {
+    "@jaunt/sdk": "workspace:*",
+    "@jaunt/shared": "workspace:*",
+    "citty": "^0.2.0",
+    "unkernel": "0.3.0-261130-3ef745b",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": { "@types/ws": "^8.18.0" }
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Resume Linux · Jaunt</title>
+  <link rel="stylesheet" href="/app.css">
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101518; color: #eff5f0; }
+    body { margin: 0; }
+    main { max-width: 46rem; margin: auto; padding: clamp(1.25rem, 5vw, 3rem); }
+    header { color: #a9edc3; font: 700 1rem ui-monospace, monospace; letter-spacing: .04em; }
+    h1 { margin: 1.5rem 0 .5rem; font-size: clamp(2.2rem, 7vw, 3.75rem); line-height: 1.02; letter-spacing: -.05em; }
+    p { margin: .7rem 0 1.25rem; line-height: 1.55; color: #c1cdc5; }
+    .panel { overflow: hidden; border-radius: .75rem; border: 1px solid #35443c; background: #090f0c; }
+    .panel h2 { margin: 0; padding: .8rem 1rem; border-bottom: 1px solid #35443c; font: 600 .875rem ui-monospace, monospace; color: #c1cdc5; }
+    #terminal { height: clamp(13rem, 38vh, 23rem); margin: .8rem; }
+    #status { min-height: 1.5em; margin-bottom: 0; }
+  </style>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>Jaunt</header>
+    <h1>Linux checkpoint</h1>
+    <p>The shell resumes in this browser and prints what it recovered from memory and disk.</p>
+    <section class="panel" aria-labelledby="terminal-title">
+      <h2 id="terminal-title">Linux terminal</h2>
+      <div id="terminal"></div>
+    </section>
+    <p id="status" role="status">Checking browser support…</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "@jaunt/sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { ".": "./dist/index.js", "./node": "./dist/node.js" },
+  "files": ["dist"],
+  "scripts": { "build": "tsc -p tsconfig.json" },
+  "dependencies": {
+    "@jaunt/shared": "workspace:*",
+    "@bokuweb/zstd-wasm": "^0.0.27",
+    "hash-wasm": "^4.12.0",
+    "unkernel": "0.3.0-261130-3ef745b"
+  }
+}

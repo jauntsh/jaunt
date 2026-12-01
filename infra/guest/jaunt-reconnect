@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+interface=${JAUNT_INTERFACE:-eth0}
+if command -v udhcpc >/dev/null 2>&1 && [ -d "/sys/class/net/$interface" ]; then
+  udhcpc -n -q -t 3 -T 2 -i "$interface"
+fi
+
+for entry in /run/jaunt-reconnect.d/*.pid; do
+  [ -f "$entry" ] || continue
+  IFS= read -r pid <"$entry" || continue
+  case "$pid" in
+    ''|0|1|*[!0-9]*) continue ;;
+  esac
+  kill -HUP "$pid" 2>/dev/null || true
+done

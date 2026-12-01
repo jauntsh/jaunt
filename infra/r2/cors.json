@@ -1,0 +1,11 @@
+{
+  "CORSRules": [
+    {
+      "AllowedOrigins": ["https://jaunt.example"],
+      "AllowedMethods": ["GET", "PUT", "HEAD"],
+      "AllowedHeaders": ["if-none-match", "content-type", "range"],
+      "ExposeHeaders": ["etag", "content-length", "content-range"],
+      "MaxAgeSeconds": 3600
+    }
+  ]
+}

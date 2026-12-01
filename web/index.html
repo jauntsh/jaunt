@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resume machine · Jaunt</title>
+  <link rel="stylesheet" href="/assets/jaunt/app.css">
+  <script type="module" src="/assets/jaunt/app.js"></script>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101518; color: #eff5f0; }
+    body { margin: 0; }
+    main { max-width: 46rem; margin: auto; padding: clamp(1.25rem, 5vw, 3rem); }
+    header { color: #a9edc3; font: 700 1rem ui-monospace, monospace; }
+    h1 { margin: 1.5rem 0 1rem; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -.04em; }
+    .panel { overflow: hidden; border-radius: .75rem; border: 1px solid #35443c; background: #090f0c; margin-top: 1.25rem; }
+    .panel h2 { margin: 0; padding: .8rem 1rem; border-bottom: 1px solid #35443c; font: 600 .875rem ui-monospace, monospace; }
+    #terminal { height: clamp(14rem, 42vh, 30rem); margin: .8rem; }
+    label { display: block; margin-bottom: .35rem; }
+    input, button { font: inherit; border-radius: .5rem; padding: .7rem .9rem; }
+    input { border: 1px solid #65786b; background: #090f0c; box-sizing: border-box; width: min(100%, 22rem); }
+    button { min-height: 3rem; border: 1px solid #a9edc3; background: #a9edc3; color: #0c2115; font-weight: 700; }
+    button:disabled { opacity: .55; }
+    button:focus-visible, input:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+    #status { color: #c1cdc5; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>Jaunt</header>
+    <h1 id="title">Linux machine</h1>
+    <form id="open" autocomplete="off" hidden>
+      <label for="token">Jaunt owner token</label>
+      <input id="token" type="password" autocapitalize="off" spellcheck="false" required>
+      <div class="actions"><button id="resume" type="submit">Sign in and resume</button></div>
+    </form>
+    <p id="status" role="status">Checking browser support…</p>
+    <section class="panel" id="console" aria-labelledby="terminal-title" hidden>
+      <h2 id="terminal-title">Linux terminal</h2>
+      <div id="terminal"></div>
+    </section>
+    <div class="actions"><button id="save" type="button" hidden>Save and stop</button></div>
+  </main>
+</body>
+</html>
