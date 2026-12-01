@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="270" viewBox="0 0 760 270" role="img" aria-labelledby="t d">
+<title id="t">Jaunt benchmark</title>
+<desc id="d">Upload per save and restore time for three Alpine guests. Repeat saves upload 381 to 534 KiB. Restoring a 1 GiB idle guest takes 1.23 seconds.</desc>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3">
+<text x="190" y="22" font-size="13" font-weight="700">Upload per save</text>
+<rect x="190" y="36" width="10" height="10" fill="#3d444d"/><text x="206" y="45" fill="#9198a1" font-size="11">first save</text>
+<rect x="286" y="36" width="10" height="10" fill="#6ff0b0"/><text x="302" y="45" fill="#9198a1" font-size="11">repeat save</text>
+<text x="530" y="22" font-size="13" font-weight="700">Restore time</text>
+<text x="530" y="45" fill="#9198a1" font-size="11">incl. download at 100 Mbit/s</text>
+<text x="0" y="99" fill="#e6edf3">256 MiB, idle</text>
+<rect x="190" y="82" width="25.9" height="13" fill="#3d444d"/><text x="221.9" y="93" fill="#9198a1" font-size="11">4.15 MiB</text>
+<rect x="190" y="99" width="3.0" height="13" fill="#6ff0b0"/><text x="199.0" y="110" fill="#e6edf3" font-size="11" font-weight="700">381 KiB</text>
+<rect x="530" y="90" width="29.7" height="13" fill="#6ff0b0"/><text x="565.8" y="101" fill="#e6edf3" font-size="11" font-weight="700">0.70 s</text>
+<line x1="0" x2="760" y1="128" y2="128" stroke="#2f353c" stroke-width="1"/>
+<text x="0" y="157" fill="#e6edf3">1 GiB, idle</text>
+<rect x="190" y="140" width="29.6" height="13" fill="#3d444d"/><text x="225.6" y="151" fill="#9198a1" font-size="11">4.74 MiB</text>
+<rect x="190" y="157" width="3.0" height="13" fill="#6ff0b0"/><text x="199.0" y="168" fill="#e6edf3" font-size="11" font-weight="700">484 KiB</text>
+<rect x="530" y="148" width="52.3" height="13" fill="#6ff0b0"/><text x="588.3" y="159" fill="#e6edf3" font-size="11" font-weight="700">1.23 s</text>
+<line x1="0" x2="760" y1="186" y2="186" stroke="#2f353c" stroke-width="1"/>
+<text x="0" y="215" fill="#e6edf3">256 MiB, 32 MiB random</text>
+<rect x="190" y="198" width="226.0" height="13" fill="#3d444d"/><text x="422.0" y="209" fill="#9198a1" font-size="11">36.16 MiB</text>
+<rect x="190" y="215" width="3.3" height="13" fill="#6ff0b0"/><text x="199.3" y="226" fill="#e6edf3" font-size="11" font-weight="700">534 KiB</text>
+<rect x="530" y="206" width="152.2" height="13" fill="#6ff0b0"/><text x="688.1" y="217" fill="#e6edf3" font-size="11" font-weight="700">3.58 s</text>
+<text x="0" y="264" fill="#9198a1" font-size="11">Alpine guests · arm64 Mac · Node 24 · storage paced at 100 Mbit/s · medians of 3 runs</text>
+</g>
+</svg>

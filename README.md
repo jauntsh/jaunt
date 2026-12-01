@@ -6,6 +6,13 @@ Jaunt captures a guest’s memory, disk changes, and terminal state. Continue a 
 
 [Try the browser demo](https://www.jaunt.sh/) · [Self-host Jaunt](docs/self-hosting.md)
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/benchmark-dark.svg">
+    <img alt="Bar chart: repeat saves upload 381 to 534 KiB, and restoring a 1 GiB idle Alpine guest takes 1.23 s including the download" src="docs/assets/benchmark-light.svg" width="760">
+  </picture>
+</p>
+
 ## Try it locally
 
 Use Node.js 24+ and pnpm 10. Run these commands from the repository root.
@@ -74,6 +81,30 @@ const restored = await jaunt.resumeMachine(link);
 Use `machine.checkpoints()` to list saves, `machine.rollback({ label })` to restore one as the latest checkpoint, and `machine.share({ label })` to give someone a copy.
 
 See the [SDK notes](docs/self-hosting.md#sdk-notes) for browser and disk setup.
+
+## Benchmarks
+
+Medians of three runs on an arm64 Mac with Node 24, with local object storage paced at 100 Mbit/s ([reproduce](docs/self-hosting.md#benchmarks)). *Repeat upload* is a second save with no deliberate changes. *Restore* is the Node SDK call, including the checkpoint download over that link; restores in a browser take different times.
+
+| Alpine guest | First upload | Repeat upload | Restore |
+| --- | ---: | ---: | ---: |
+| 256 MiB, idle | 4.15 MiB | 381 KiB | 0.70 s |
+| 1 GiB, idle | 4.74 MiB | 484 KiB | 1.23 s |
+| 256 MiB, with 32 MiB of random data in RAM | 36.16 MiB | 534 KiB | 3.58 s |
+
+Idle memory compresses well and random data doesn't, so the workload matters more than the guest's size.
+
+## What survives a device switch
+
+| | Uncommitted files | Running processes | Where it runs |
+| --- | --- | --- | --- |
+| Clone and rebuild | Lost unless pushed | Start over | Wherever you clone |
+| SSH and tmux | Stay on that server | Reattach, same server only | One always-on server |
+| **Jaunt** | **Come with the machine** | **Resume with the same PIDs and memory** | **Any compatible tab, device, or cloud host** |
+
+The [round-trip test](test/checkpoint.test.ts#L200) checks that the resumed shell keeps its PID, a value held only in memory, and a file it wrote before the checkpoint.
+
+The destination needs the same unkernel build and CPU count. Open TCP connections reset on restore, so applications reconnect. Files in host mounts stay on the original host.
 
 ## How it works
 
