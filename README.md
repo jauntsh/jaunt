@@ -1,7 +1,7 @@
 # Jaunt
 
 <p align="center">
-  <img alt="A tiger drawn in characters breaks into encrypted chunks and jumps from your tab to a phone to a cloud host, reassembling at each" src="docs/assets/jaunt-tiger.webp">
+  <img alt="A tiger drawn in characters keeps running while a share link sends encrypted copies of it to a teammate and a reader. Each copy reassembles mid-motion on the same frame as the original, then goes its own way" src="docs/assets/jaunt-share-tiger.webp">
 </p>
 
 **Checkpoint a running Linux machine and resume it from a link.**
