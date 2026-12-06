@@ -1,5 +1,9 @@
 # Jaunt
 
+<p align="center">
+  <img alt="A tiger drawn in characters breaks into encrypted chunks and jumps from your tab to a phone to a cloud host, reassembling at each" src="docs/assets/tiger.webp" width="800">
+</p>
+
 **Checkpoint a running Linux machine and resume it from a link.**
 
 Jaunt captures a guest’s memory, disk changes, and terminal state. Continue a shell on another device, roll back an agent sandbox, or share a checkpoint someone else can run.
