@@ -3,6 +3,10 @@ import { resolve } from "node:path";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { idSchema, shareIdSchema } from "@jauntsh/shared";
 
+const PERMISSIONS_POLICY = [
+  "camera", "microphone", "usb", "serial", "bluetooth", "hid", "geolocation", "display-capture", "midi", "payment",
+].map((feature) => feature + "=()").join(", ");
+
 export type ResumePageOptions = { directory: string; objectOrigins?: string[] };
 
 export async function resumePage(app: FastifyInstance, options: ResumePageOptions) {
@@ -18,7 +22,8 @@ export async function resumePage(app: FastifyInstance, options: ResumePageOption
   ].join("; ");
   const headers = (reply: FastifyReply) => reply.headers({
     "cache-control": "no-store", "content-security-policy": csp, "referrer-policy": "no-referrer",
-    "x-content-type-options": "nosniff", "x-robots-tag": "noindex",
+    "x-content-type-options": "nosniff", "x-robots-tag": "noindex", "permissions-policy": PERMISSIONS_POLICY,
+    "cross-origin-opener-policy": "same-origin",
   });
   const html = await readFile(resolve(options.directory, "index.html"));
   for (const [prefix, schema] of [["m", idSchema], ["s", shareIdSchema]] as const) {

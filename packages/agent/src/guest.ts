@@ -1,7 +1,9 @@
 import { parentPort, workerData } from "node:worker_threads";
-import { NetStack, wispBackend } from "unkernel/node";
+import { lookup as resolve } from "node:dns/promises";
+import { wispBackend } from "unkernel/node";
 import type { KernelSnapshot, NetBackend, Pty } from "unkernel/node";
-import { Jaunt } from "@jauntsh/sdk";
+import { Jaunt, publicOnly, restoreNetwork } from "@jauntsh/sdk";
+import type { RestoreContext } from "@jauntsh/sdk";
 import type { Machine } from "@jauntsh/sdk";
 import { nodeCodec, nodeRuntimeLoader } from "@jauntsh/sdk/node";
 import type { HostMessage, HostOperation } from "@jauntsh/shared";
@@ -40,10 +42,15 @@ const assetFetch: typeof fetch = async (input, init) => {
   throw new Error("Disk image redirected too many times");
 };
 
-function network(snapshot: KernelSnapshot) {
+async function resolvePublic(name: string) {
+  const addresses = await resolve(name, { all: true, family: 4 });
+  return addresses.map(({ address }) => address);
+}
+
+function network(snapshot: KernelSnapshot, { shared }: RestoreContext) {
   if (!snapshot.devices.network) return {};
   if (!config.guestWisp) throw new Error("A guest Wisp gateway is required for this machine");
-  const inner = wispBackend(config.guestWisp);
+  const inner = publicOnly(wispBackend(config.guestWisp, { lookup: resolvePublic }));
   let remaining = config.maxEgressBytes ?? 256 * 2 ** 20;
   const backend: NetBackend = {
     lookup: inner.lookup,
@@ -65,8 +72,7 @@ function network(snapshot: KernelSnapshot) {
       };
     },
   };
-  const mac = snapshot.devices.network.mac.map((byte) => byte.toString(16).padStart(2, "0")).join(":");
-  return { net: new NetStack({ backend, mac }) };
+  return restoreNetwork(snapshot, shared ? "off" : "full", () => backend);
 }
 
 async function openTerminal(restored: Machine) {
@@ -93,6 +99,10 @@ port.once("message", (initial: { kind: "key"; key?: string }) => {
     const jaunt = new Jaunt({
       apiUrl: config.apiUrl, token: command.token, codec: nodeCodec,
       loadRuntime: nodeRuntimeLoader(config.runtimeDir), kernelOptions: network, assetFetch,
+      beforeSave: async (vm) => {
+        const result = await vm.exec("sh", ["-c", "if command -v jaunt-presave >/dev/null; then jaunt-presave; fi"]);
+        if (result.exitCode !== 0) throw new Error("jaunt-presave failed in the guest, so nothing was saved");
+      },
       reconnect: async (vm) => { await vm.exec("sh", ["-c", "if command -v jaunt-reconnect >/dev/null; then jaunt-reconnect; fi"]); },
     });
     machine = await jaunt.resumeLease(command.machineId, command.seq, command.lease, { key: initial.key });

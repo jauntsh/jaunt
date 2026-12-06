@@ -15,7 +15,10 @@ const save = document.querySelector<HTMLButtonElement>("#save")!;
 const status = document.querySelector<HTMLParagraphElement>("#status")!;
 const panel = document.querySelector<HTMLElement>("#console")!;
 const container = document.querySelector<HTMLElement>("#terminal")!;
+const notice = document.querySelector<HTMLParagraphElement>("#notice")!;
 const assets = "/assets/jaunt/";
+const MAX_RESTORE_BYTES = 2 ** 30;
+const HIDDEN_STOP_MS = 5 * 60_000;
 const showError = (error: unknown) => { status.textContent = error instanceof Error ? error.message : String(error); };
 const progressLabels: Record<Progress["phase"], string> = {
   snapshot: "Pausing guest",
@@ -26,7 +29,8 @@ const progressLabels: Record<Progress["phase"], string> = {
 };
 
 type Guest = { kernel: KernelHandle; ttys: NonNullable<KernelSnapshot["ttys"]>; machine?: Machine };
-type Access = { kind: "share"; link: string } | { kind: "session" | "owner"; machineId: string; key: string; token: string };
+type Access = { kind: "share"; link: string } | { kind: "session"; machineId: string; key: string; token: string; save: boolean }
+  | { kind: "owner"; machineId: string; key: string; token: string };
 
 function progress({ phase, bytesDone, bytesTotal }: Progress) {
   const suffix = bytesTotal ? `… ${Math.floor(bytesDone / bytesTotal * 100)}%` : "…";
@@ -52,13 +56,15 @@ async function initialize() {
     shareIdSchema.parse(id);
     if (!fragment.get("g")) throw new Error("Open the full Jaunt share link.");
     document.querySelector<HTMLElement>("#title")!.textContent = "Shared Linux checkpoint";
+    showNotice("Someone else's machine: whoever sent this link chose everything in it. Anything you type goes into it, so keep your own passwords and keys out. It has no network access here.");
     await start({ kind: "share", link: location.href });
     return;
   }
   const machineId = idSchema.parse(id);
   const token = fragment.get("b");
   if (token) {
-    await start({ kind: "session", machineId, key, token });
+    showNotice("This machine belongs to whoever sent you this link. Anything you type goes into it, so keep your own passwords and keys out. It has no network access here.");
+    await start({ kind: "session", machineId, key, token, save: fragment.get("w") === "1" });
     return;
   }
 
@@ -80,6 +86,11 @@ async function initialize() {
   };
 }
 
+function showNotice(text: string) {
+  notice.textContent = text;
+  notice.hidden = false;
+}
+
 async function start(access: Access) {
   const abort = new AbortController();
   const onPageHide = () => abort.abort();
@@ -87,7 +98,7 @@ async function start(access: Access) {
   status.textContent = "Opening checkpoint…";
   try {
     const guest = await openGuest(access, abort.signal);
-    await runTerminal(guest);
+    await runTerminal(guest, access);
   } catch (error) {
     if (access.kind === "session" && error instanceof ApiError && error.status === 401) {
       status.textContent = "This browser link is no longer valid. Open a fresh browser link.";
@@ -110,7 +121,7 @@ async function openGuest(access: Access, signal: AbortSignal): Promise<Guest> {
       return { version, kernel, createKernel, decode: decodeSnapshot, encode: encodeSnapshot };
     },
   });
-  const options = { validateCheckpoint, onProgress: progress, signal };
+  const options = { validateCheckpoint, onProgress: progress, signal, maxBytes: MAX_RESTORE_BYTES };
   if (access.kind === "share") return jaunt.openShare(access.link, options);
   const machine = await jaunt.resumeMachine(access.machineId, { ...options, key: access.key });
   return { kernel: machine.kernel!, ttys: machine.ttys, machine };
@@ -119,15 +130,29 @@ async function openGuest(access: Access, signal: AbortSignal): Promise<Guest> {
 async function authorize(machineId: string, ownerToken: string, signal: AbortSignal) {
   status.textContent = "Authorizing browser session…";
   const owner = new Jaunt({ apiUrl: location.origin, token: ownerToken });
-  const session = await owner.createBrowserSession(machineId, { signal });
+  const session = await owner.createBrowserSession(machineId, { signal, save: true });
   return session.token;
 }
 
-async function runTerminal({ kernel, ttys, machine }: Guest) {
+async function runTerminal({ kernel, ttys, machine }: Guest, access: Access) {
   const stopGuest = () => { void kernel.stop(); };
   if (!machine) addEventListener("pagehide", stopGuest, { once: true });
+  const visitor = access.kind !== "owner";
+  const canSave = access.kind === "owner" || (access.kind === "session" && access.save);
+  let confirmed = access.kind === "owner";
   let closing = false;
   let saveTask: Promise<void> | undefined;
+  let hiddenTimer: ReturnType<typeof setTimeout> | undefined;
+  const onVisibility = () => {
+    clearTimeout(hiddenTimer);
+    if (document.visibilityState !== "hidden" || closing) return;
+    hiddenTimer = setTimeout(() => {
+      closing = true;
+      status.textContent = "Stopped after five minutes in a background tab, so it stops using this computer. Open the link again to restart it.";
+      stopGuest();
+    }, HIDDEN_STOP_MS);
+  };
+  if (visitor) document.addEventListener("visibilitychange", onVisibility);
   const onLeaseLost = () => {
     closing = true;
     status.textContent = "The machine stopped after losing its lease. Reopen this link to resume the last saved checkpoint.";
@@ -151,11 +176,14 @@ async function runTerminal({ kernel, ttys, machine }: Guest) {
 
       machine?.addEventListener("lease-lost", onLeaseLost, { once: true });
       form.hidden = true;
-      save.hidden = !machine;
+      save.hidden = !machine || !canSave;
       save.disabled = false;
-      status.textContent = machine ? "Machine running in this browser." : "Your copy is running. Changes last while this page is open.";
+      status.textContent = !machine ? "Your copy is running. Changes last while this page is open."
+        : canSave ? "Machine running in this browser." : "Machine running in this browser. This link can't save, so changes end when you close the page.";
       save.onclick = () => {
-        if (!machine) return;
+        if (!machine || !canSave) return;
+        if (!confirmed && !confirm("Save this machine over its owner's copy? Whatever you changed here is what they'll resume.")) return;
+        confirmed = true;
         save.disabled = true;
         closing = true;
         saveTask = machine.save({ stop: true, onProgress: progress }).then((result) => {
@@ -178,6 +206,8 @@ async function runTerminal({ kernel, ttys, machine }: Guest) {
       save.onclick = null;
     }
   } finally {
+    clearTimeout(hiddenTimer);
+    document.removeEventListener("visibilitychange", onVisibility);
     removeEventListener("pagehide", stopGuest);
     machine?.removeEventListener("lease-lost", onLeaseLost);
     await (machine ? machine.stop() : kernel.stop());

@@ -37,6 +37,7 @@ export async function makeServer(options: {
   db: Coordinator; storage: ChunkStore; owners: Record<string, string>; hosts?: HostCredential[];
   corsOrigins?: string[]; allowPlaintext?: boolean; logger?: boolean;
   web?: ResumePageOptions;
+  revokedRuntimes?: string[];
   hostProvider?: HostProvider;
   enrollHost?: HostProvider["enroll"];
   provisionHost?: HostProvider["provision"];
@@ -113,6 +114,7 @@ export async function makeServer(options: {
   });
 
   app.get("/health", () => ({ ok: true }));
+  app.get("/v1/runtimes", (_req, res) => res.header("cache-control", "max-age=300").send({ revoked: options.revokedRuntimes ?? [] }));
   if (options.web) await resumePage(app, options.web);
   else app.get("/m/:id", async (req) => {
     const id = parseId(req.params);
@@ -139,9 +141,11 @@ export async function makeServer(options: {
   app.post("/v1/machines/:id/browser-session", async (req, res) => {
     const id = parseId(req.params);
     const owner = ownerOnly(req.headers.authorization);
+    const { save } = z.object({ save: z.boolean().optional() }).optional().parse(req.body) ?? {};
     await db.row(owner, id);
     const exp = Date.now() + 60 * 60_000;
-    return res.header("cache-control", "no-store").send({ token: tokenFor({ owner, machine: id, exp }, "browser"), expiresAt: new Date(exp).toISOString() });
+    const token = tokenFor({ owner, machine: id, exp, ...(save ? { save: true } : {}) }, "browser");
+    return res.header("cache-control", "no-store").send({ token, expiresAt: new Date(exp).toISOString(), save: save === true });
   });
   app.delete("/v1/machines/:id", async (req, res) => {
     await db.remove(ownerOnly(req.headers.authorization), parseId(req.params));
@@ -187,6 +191,7 @@ export async function makeServer(options: {
     }).parse(req.body);
     if (manifest.machineId !== id) throw new HttpError(400, "Manifest belongs to another machine");
     const references = manifest.format === "jaunt/2" ? z.array(packIdSchema).min(1).parse(objects) : objectIds(manifest);
+    if (auth.browser && !auth.save) throw new HttpError(403, "This browser link can resume the machine but not save it");
     if (rollback && auth.machine) throw new HttpError(403, "Historical rollback requires an owner token");
     if (rollback && (rollback.nextLeaseId === leaseId || rollback.fromSeq >= manifest.seq)) throw new HttpError(400, "Invalid rollback publication");
     const lease = await db.publish(auth.owner, id, leaseId, manifest, [...new Set(references)], storage, { label, rollback });
@@ -245,6 +250,7 @@ export async function makeServer(options: {
     const { machineId, hashes: requested, leaseId } = chunkRequest.parse(req.body);
     const auth = principal(req.headers.authorization, machineId);
     await db.row(auth.owner, machineId);
+    if (auth.browser && !auth.save) throw new HttpError(403, "This browser link can resume the machine but not save it");
     if (auth.browser && !leaseId) throw new HttpError(400, "A lease is required for browser uploads");
     const hashes = [...new Set(requested)];
     await db.rememberUploads(auth.owner, machineId, leaseId, hashes);

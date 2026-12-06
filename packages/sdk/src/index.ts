@@ -9,10 +9,13 @@ import { Api, ApiError } from "./transport.js";
 import { bundledRuntime } from "./runtime.js";
 import type { RestoreRuntime, SnapshotRuntime } from "./runtime.js";
 import type { CheckpointSource } from "./packs.js";
+import { restoreNetwork } from "./network.js";
 
 export { CheckpointDisk, describeImage, fetchDistroImage } from "./disk.js";
 export { makeHostKey, unwrapKey, wasmCodec } from "./codec.js";
 export { ApiError } from "./transport.js";
+export { isPublicAddress, macAddress, offlineBackend, publicOnly, restoreNetwork } from "./network.js";
+export type { NetworkAccess } from "./network.js";
 export type { CheckpointInfo, Codec, Progress };
 export type { RestoreRuntime, SnapshotRuntime };
 
@@ -22,11 +25,13 @@ type SaveOptions = SignalOptions & { onProgress?: (progress: Progress) => void; 
 type CheckpointSelection = { seq?: number; label?: string };
 type RollbackOptions = RestoreOptions & ({ seq: number; label?: never } | { label: string; seq?: never });
 type SaveResult = { link: string; seq: number; uploadedBytes: number; uploadedObjects: number; ms: number };
+export type RestoreContext = { shared: boolean };
 export type RestoreOptions = SignalOptions & {
   createKernel?: KernelFactory;
   kernel?: WebAssembly.Module;
-  kernelOptions?: CreateKernelOptions | ((snapshot: KernelSnapshot) => CreateKernelOptions);
+  kernelOptions?: CreateKernelOptions | ((snapshot: KernelSnapshot, context: RestoreContext) => CreateKernelOptions);
   key?: string;
+  maxBytes?: number;
   validateCheckpoint?: (manifest: Manifest) => void;
   onProgress?: (progress: Progress) => void;
   reconnect?: (kernel: KernelHandle) => Promise<void>;
@@ -42,6 +47,8 @@ type JauntOptions = {
   noEncrypt?: boolean;
   browserLease?: boolean;
   loadRuntime?: (version: string) => Promise<RestoreRuntime>;
+  revokedRuntimes?: readonly string[];
+  beforeSave?: (kernel: KernelHandle) => Promise<void>;
 } & Pick<RestoreOptions, "createKernel" | "kernel" | "kernelOptions" | "reconnect">;
 type Source = { kernel: KernelHandle; disks: CheckpointDisk[]; runtime: SnapshotRuntime; distro?: HttpBaseRef; ttys?: KernelSnapshot["ttys"] };
 const pathFor = (id: string) => "/v1/machines/" + id;
@@ -67,6 +74,7 @@ export class Jaunt {
   readonly browserLease: boolean;
   private readonly machines = new WeakMap<KernelHandle, Machine>();
   private readonly keys = new Map<string, string>();
+  private revocations?: Promise<Set<string>>;
   constructor(readonly options: JauntOptions) {
     this.api = new Api(options.apiUrl, options.token, options.fetch);
     this.codec = options.codec ?? wasmCodec(options.wasmUrl);
@@ -119,8 +127,20 @@ export class Jaunt {
   list(options: SignalOptions = {}) { return this.api.request<MachineStatus[]>("/v1/machines", undefined, options.signal); }
   delete(id: string, options: SignalOptions = {}) { return this.api.request<void>(pathFor(id), undefined, options.signal, "DELETE"); }
 
-  createBrowserSession(id: string, options: SignalOptions = {}) {
-    return this.api.request<{ token: string; expiresAt: string }>(pathFor(id) + "/browser-session", {}, options.signal);
+  createBrowserSession(id: string, options: SignalOptions & { save?: boolean } = {}) {
+    return this.api.request<{ token: string; expiresAt: string }>(pathFor(id) + "/browser-session", { save: options.save === true }, options.signal);
+  }
+
+  revokedRuntimes(signal?: AbortSignal): Promise<Set<string>> {
+    const pending = this.revocations ??= this.api.request<{ revoked?: string[] }>("/v1/runtimes", undefined, signal).then(
+      ({ revoked }) => new Set([...revoked ?? [], ...this.options.revokedRuntimes ?? []]),
+      (error: unknown) => {
+        if (error instanceof ApiError && error.status === 404) return new Set(this.options.revokedRuntimes);
+        throw error;
+      },
+    );
+    pending.catch(() => { if (this.revocations === pending) this.revocations = undefined; });
+    return pending;
   }
 
   async manifest(linkOrId: string, seq: number | "latest", signal?: AbortSignal, key?: string) {
@@ -173,7 +193,7 @@ export class Jaunt {
     const manifest = await codec.open(stored);
     options.validateCheckpoint?.(manifest);
     const source = await this.loadGuest({
-      manifest, codec, options, signal,
+      manifest, codec, options, signal, shared: true,
       api: {
         fetcher: access.fetcher,
         urls: (_operation, _id, hashes, signal) => access.request(endpoint + "/urls", { hashes }, signal),
@@ -182,20 +202,25 @@ export class Jaunt {
     return { kernel: source.kernel, ttys: source.ttys ?? [], seq: manifest.seq };
   }
 
-  async loadGuest({ manifest, codec, options, signal, api = this.api, beforeBoot, onSpawn }: {
+  async loadGuest({ manifest, codec, options, signal, api = this.api, shared = false, beforeBoot, onSpawn }: {
     manifest: Manifest; codec: ChunkCodec; options: RestoreOptions; signal: AbortSignal; api?: CheckpointSource;
-    beforeBoot?: () => Promise<void>; onSpawn?: (vm: KernelHandle) => void;
+    shared?: boolean; beforeBoot?: () => Promise<void>; onSpawn?: (vm: KernelHandle) => void;
   }): Promise<Source> {
     const version = manifest.unkernel.version;
+    const revoked = await this.revokedRuntimes(signal);
+    if (revoked.has(version) || revoked.has(manifest.unkernel.fingerprint)) throw new Error("The unkernel runtime " + version + " this checkpoint needs has been revoked");
     const runtime = this.options.loadRuntime ? await this.options.loadRuntime(version) : bundledRuntime as RestoreRuntime;
     if (runtime.version !== version) throw new Error("Checkpoint requires unkernel " + version);
     const factory = options.createKernel ?? runtime.createKernel ?? this.options.createKernel;
     if (!factory) throw new Error("Provide an unkernel createKernel factory to restore");
     const kernel = runtime.kernel ?? options.kernel ?? this.options.kernel;
     const report = options.onProgress ?? (() => undefined);
-    const { snapshot, disks } = await downloadCheckpoint({ api, codec, manifest, kernel, assetFetch: this.options.assetFetch, report, signal, runtime });
+    const { snapshot, disks } = await downloadCheckpoint({
+      api, codec, manifest, kernel, assetFetch: this.options.assetFetch, report, signal, runtime, maxBytes: options.maxBytes,
+    });
     const configured = options.kernelOptions ?? this.options.kernelOptions;
-    const boot = typeof configured === "function" ? configured(snapshot) : configured;
+    const chosen = typeof configured === "function" ? configured(snapshot, { shared }) : configured;
+    const boot = chosen?.net === undefined ? { ...chosen, ...restoreNetwork(snapshot, "off") } : chosen;
     const distro = manifest.distro && await fetchDistroImage(manifest.distro, this.options.assetFetch, signal);
     signal.throwIfAborted();
     await beforeBoot?.();
@@ -276,12 +301,13 @@ export class Machine extends EventTarget {
     return url.href;
   }
 
-  async browserLink(options: SignalOptions = {}) {
+  async browserLink(options: SignalOptions & { save?: boolean } = {}) {
     if (!this.key) throw new Error("The machine key is required to create a browser link");
-    const session = await this.jaunt.createBrowserSession(this.id, options);
+    const save = options.save === true;
+    const session = await this.jaunt.createBrowserSession(this.id, { ...options, save });
     const url = new URL(this.link);
-    url.hash = new URLSearchParams({ k: this.key, b: session.token }).toString();
-    return { link: url.href, expiresAt: session.expiresAt };
+    url.hash = new URLSearchParams({ k: this.key, b: session.token, ...(save ? { w: "1" } : {}) }).toString();
+    return { link: url.href, expiresAt: session.expiresAt, save };
   }
 
   get leaseId() { return this.lease?.leaseId; }
@@ -386,6 +412,7 @@ export class Machine extends EventTarget {
       const current = await this.status({ signal });
       const codec = await ChunkCodec.create(this.jaunt.codec, this.key);
       const previous = current.seq === null ? undefined : await this.jaunt.manifest(this.id, current.seq, signal, this.key);
+      await this.jaunt.options.beforeSave?.(kernel);
       report({ phase: "snapshot", bytesDone: 0, bytesTotal: 0 });
       let commitStarted = false;
       const capture: SnapshotOptions = {

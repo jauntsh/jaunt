@@ -189,16 +189,20 @@ const share = defineCommand({
     const jaunt = await client(await config(args));
     const stored = await lookup(args.target);
     const result = await jaunt.connect(stored?.link ?? args.target, process.env.JAUNT_KEY).share({ label: args.label });
+    console.error("This link opens a full copy of the machine as saved: its memory and disks, with any keys, tokens or shell history in them. Anyone holding it can open that copy until " + result.expiresAt + ".");
     print(result, args.json, result.link);
   },
 });
 const browserLink = defineCommand({
   meta: { description: "Create a one-hour link that resumes on open" },
-  args: { ...common, target: ref },
+  args: { ...common, target: ref, save: { type: "boolean", description: "Let the browser save back over this machine" } },
   async run({ args }) {
     const jaunt = await client(await config(args));
     const stored = await lookup(args.target);
-    const result = await jaunt.connect(stored?.link ?? args.target, process.env.JAUNT_KEY).browserLink();
+    const result = await jaunt.connect(stored?.link ?? args.target, process.env.JAUNT_KEY).browserLink({ save: args.save });
+    console.error(result.save
+      ? "Anyone holding this link can resume the machine for an hour and save over it. The browser asks before its first save."
+      : "Anyone holding this link can resume the machine for an hour. Saving is off; pass --save to allow it.");
     print(result, args.json, result.link);
   },
 });

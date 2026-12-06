@@ -23,12 +23,14 @@
     button:focus-visible, input:focus-visible { outline: 2px solid white; outline-offset: 3px; }
     .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
     #status { color: #c1cdc5; line-height: 1.5; }
+    .notice { margin: 0 0 1rem; padding: .8rem 1rem; border: 1px solid #d9b45a; border-radius: .5rem; background: #2a2412; color: #f4e3b5; line-height: 1.5; }
   </style>
 </head>
 <body>
   <main>
     <header>Jaunt</header>
     <h1 id="title">Linux machine</h1>
+    <p id="notice" class="notice" role="note" hidden></p>
     <form id="open" autocomplete="off" hidden>
       <label for="token">Jaunt owner token</label>
       <input id="token" type="password" autocapitalize="off" spellcheck="false" required>

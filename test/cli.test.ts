@@ -42,7 +42,14 @@ it.each(["PostgreSQL", "SQLite"])("boots, saves, lists, resumes and removes thro
     expect(await run("save", "smoke", "--stop")).toMatchObject({ seq: 2 });
     expect(await run("ls")).toEqual([expect.objectContaining({ id, location: "saved", seq: 2 })]);
     const browser = await run("browser-link", "smoke");
-    expect(new URLSearchParams(new URL(browser.link).hash.slice(1)).get("b")).toMatch(/^browser\./);
+    const access = new URLSearchParams(new URL(browser.link).hash.slice(1));
+    expect(access.get("b")).toMatch(/^browser\./);
+    expect([browser.save, access.get("w")]).toEqual([false, null]);
+    const writable = await run("browser-link", "smoke", "--save");
+    expect([writable.save, new URLSearchParams(new URL(writable.link).hash.slice(1)).get("w")]).toEqual([true, "1"]);
+    await expect(exec(process.execPath, [cli, "ls", "--json"], {
+      env: { ...process.env, JAUNT_API: env.apiUrl, JAUNT_TOKEN: env.token, JAUNT_CONFIG_DIR: dir, JAUNT_NETWORK: "everything" },
+    })).rejects.toMatchObject({ stderr: expect.stringContaining("JAUNT_NETWORK must be full, public or off") });
     expect(await run("resume", saved.link)).toMatchObject({ id });
     await stopSocket((await state(id)).socket);
     expect(await run("rm", id)).toMatchObject({ id, deleted: true });

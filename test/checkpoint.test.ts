@@ -106,11 +106,23 @@ describe("Jaunt checkpoints", () => {
       expect(wasm.headers.get("content-type")).toBe("application/wasm");
       const path = `/v1/machines/${machine.id}/browser-session`;
       expect((await fetch(env.apiUrl + path, { method: "POST" })).status).toBe(401);
-      const browserLink = await machine.browserLink();
+      expect(response.headers.get("permissions-policy")).toContain("camera=()");
+      const readOnly = await machine.browserLink();
+      const readOnlyAccess = new URLSearchParams(new URL(readOnly.link).hash.slice(1));
+      expect(readOnly.save).toBe(false);
+      expect(readOnlyAccess.get("w")).toBeNull();
+      const viewer = new Jaunt({ apiUrl: env.apiUrl, token: readOnlyAccess.get("b")!, kernel, createKernel, codec: nodeCodec, browserLease: true });
+      restored = await viewer.resumeMachine(readOnly.link);
+      await expect(restored.save()).rejects.toThrow();
+      await restored.stop();
+      restored = undefined;
+      expect(await machine.status()).toMatchObject({ location: "saved", seq });
+      const browserLink = await machine.browserLink({ save: true });
       const url = new URL(browserLink.link);
       const access = new URLSearchParams(url.hash.slice(1));
       expect(url.pathname).toBe(new URL(link).pathname);
       expect(access.get("k")).toBe(machine.key);
+      expect(access.get("w")).toBe("1");
       expect(Date.parse(browserLink.expiresAt)).toBeGreaterThan(Date.now());
       const token = access.get("b")!;
       expect(token).toMatch(/^browser\./);
@@ -195,6 +207,36 @@ describe("Jaunt checkpoints", () => {
       await machine.revokeShare(share.id);
       await expect(guest.openShare(share.link)).rejects.toMatchObject({ status: 404 });
     } finally { await copy?.kernel.stop(); await machine.stop(); }
+  }, 50_000);
+
+  it("opens a networked machine's share with its network unplugged", async () => {
+    const { machine, before } = await running("networked share", true);
+    let copy: Awaited<ReturnType<Jaunt["openShare"]>> | undefined;
+    try {
+      await machine.save();
+      const share = await machine.share();
+      const guest = new Jaunt({ apiUrl: env.apiUrl, token: "", kernel, createKernel, codec: nodeCodec });
+      copy = await guest.openShare(share.link);
+      const pty = await copy.kernel.attach(copy.ttys[0]);
+      await pty!.write("offline\n");
+      expect(await readUntil(pty!, /resumed-\d+-[\da-f-]{36}-restored-file-offline/))
+        .toBe(before.replace("READY ", "resumed-").replace(" ", "-") + "-restored-file-offline");
+    } finally { await copy?.kernel.stop(); await machine.stop(); }
+  }, 50_000);
+
+  it("refuses revoked runtimes and checkpoints over the restore limit", async () => {
+    const { machine } = await running("restore policy");
+    try {
+      const { link } = await machine.save({ stop: true });
+      expect(await (await fetch(env.apiUrl + "/v1/runtimes")).json()).toEqual({ revoked: [] });
+      const { unkernel } = await jaunt.manifest(link, "latest");
+      for (const entry of [unkernel.version, unkernel.fingerprint]) {
+        const revoked = new Jaunt({ apiUrl: env.apiUrl, token: env.token, codec: nodeCodec, createKernel, kernel, revokedRuntimes: [entry] });
+        await expect(revoked.resumeMachine(link)).rejects.toThrow("has been revoked");
+      }
+      await expect(jaunt.resumeMachine(link, { maxBytes: 2 ** 20 })).rejects.toThrow("MiB limit");
+      expect((await machine.status()).location).toBe("saved");
+    } finally { await machine.stop(); }
   }, 50_000);
 
   it("restores guest RAM and dirty disk blocks and deduplicates unchanged chunks", async () => {

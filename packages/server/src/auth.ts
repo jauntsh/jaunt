@@ -1,8 +1,8 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { HttpError } from "./db.js";
 
-type ScopedToken = { owner: string; machine: string; host?: string; exp: number };
-type Principal = { owner: string; machine?: string; host?: string; browser?: boolean };
+type ScopedToken = { owner: string; machine: string; host?: string; exp: number; save?: boolean };
+type Principal = { owner: string; machine?: string; host?: string; browser?: boolean; save?: boolean };
 
 export const hashToken = (token: string) => createHash("sha256").update(token).digest();
 export const bearer = (header?: string) => header?.startsWith("Bearer ") ? header.slice(7) : "";
@@ -31,7 +31,7 @@ export function createAuth(tokens: Record<string, string>) {
     const signature = Buffer.from(mac, "base64url");
     if (signature.length !== 32 || !timingSafeEqual(signature, sign(`${kind}.${body}`))) throw unauthorized();
     const record = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as ScopedToken;
-    if (record.exp > Date.now() && record.machine === machine) return { ...record, browser: kind === "browser" };
+    if (record.exp > Date.now() && record.machine === machine) return { ...record, browser: kind === "browser", save: record.save === true };
     throw unauthorized();
   }
 

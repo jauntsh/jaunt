@@ -2,17 +2,18 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
-import { Jaunt } from "@jauntsh/sdk";
+import { Jaunt, publicOnly, restoreNetwork } from "@jauntsh/sdk";
+import type { NetworkAccess, RestoreContext } from "@jauntsh/sdk";
 import { nodeCodec, nodeRuntimeLoader } from "@jauntsh/sdk/node";
-import { directBackend, NetStack } from "unkernel/node";
-import type { KernelSnapshot } from "unkernel/node";
+import { directBackend } from "unkernel/node";
+import type { KernelSnapshot, NetBackend } from "unkernel/node";
 
 export const configDir = process.env.JAUNT_CONFIG_DIR ?? join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "jaunt");
 export const runtimeDir = join(configDir, "local");
 const configFile = join(configDir, "config.json");
 type Config = { token?: string; api?: string };
 export type LocalMachine = { id: string; name: string; link: string; socket?: string };
-export type Settings = { api: string; token: string; noEncrypt: boolean };
+export type Settings = { api: string; token: string; noEncrypt: boolean; network?: NetworkAccess };
 
 async function optionalJson<T>(path: string): Promise<T | undefined> {
   try { return JSON.parse(await readFile(path, "utf8")) as T; }
@@ -39,7 +40,7 @@ export async function settings(args: { api?: string; noEncrypt?: boolean }): Pro
   if (!token) throw new Error("Run jaunt login or set JAUNT_TOKEN");
   return {
     token, api: args.api ?? process.env.JAUNT_API ?? config?.api ?? "http://127.0.0.1:8787",
-    noEncrypt: Boolean(args.noEncrypt),
+    noEncrypt: Boolean(args.noEncrypt), network: networkAccess(process.env.JAUNT_NETWORK),
   };
 }
 
@@ -58,16 +59,30 @@ export async function localMachines(): Promise<LocalMachine[]> {
     .map((file) => optionalJson<LocalMachine>(join(runtimeDir, file))))).filter((value) => value !== undefined);
 }
 
-export function kernelOptions(snapshot: KernelSnapshot) {
-  if (!snapshot.devices.network) return {};
-  const mac = snapshot.devices.network.mac.map((byte) => byte.toString(16).padStart(2, "0")).join(":");
-  return { net: new NetStack({ backend: directBackend(), mac }) };
+export function networkAccess(value = "public"): NetworkAccess {
+  if (value !== "full" && value !== "public" && value !== "off") throw new Error("JAUNT_NETWORK must be full, public or off");
+  return value;
 }
+
+export function guestBackend(access: NetworkAccess = "public"): NetBackend {
+  return access === "full" ? directBackend() : publicOnly(directBackend());
+}
+
+export function kernelOptions(access: NetworkAccess = "public") {
+  return (snapshot: KernelSnapshot, { shared }: RestoreContext) => restoreNetwork(snapshot, shared ? "off" : access, directBackend);
+}
+
+const BEFORE_SAVE = "if command -v jaunt-presave >/dev/null; then jaunt-presave; fi";
 
 export async function client(config: Settings) {
   return new Jaunt({
     apiUrl: config.api, token: config.token, noEncrypt: config.noEncrypt, codec: nodeCodec,
-    kernelOptions, loadRuntime: nodeRuntimeLoader(process.env.JAUNT_RUNTIME_DIR),
+    kernelOptions: kernelOptions(config.network), loadRuntime: nodeRuntimeLoader(process.env.JAUNT_RUNTIME_DIR),
+    revokedRuntimes: process.env.JAUNT_REVOKED_RUNTIMES?.split(",").map((value) => value.trim()).filter(Boolean),
+    beforeSave: async (vm) => {
+      const result = await vm.exec("sh", ["-c", BEFORE_SAVE]);
+      if (result.exitCode !== 0) throw new Error("jaunt-presave failed in the guest, so nothing was saved");
+    },
     reconnect: async (vm) => { await vm.exec("sh", ["-c", "if command -v jaunt-reconnect >/dev/null; then jaunt-reconnect; fi"]); },
   });
 }

@@ -95,14 +95,22 @@ export async function uploadCheckpoint(options: {
   return { manifest, uploadedBytes, uploadedObjects };
 }
 
+const DEFAULT_MAX_RESTORE_BYTES = 8 * 2 ** 30;
+
 export async function downloadCheckpoint(options: {
   api: CheckpointSource; codec: ChunkCodec; manifest: Manifest; kernel?: WebAssembly.Module;
-  assetFetch?: typeof fetch; report: Report; signal?: AbortSignal; runtime: SnapshotRuntime;
+  assetFetch?: typeof fetch; report: Report; signal?: AbortSignal; runtime: SnapshotRuntime; maxBytes?: number;
 }): Promise<{ snapshot: KernelSnapshot; disks: CheckpointDisk[] }> {
   const { api, codec, manifest, signal, report } = options;
   await codec.verify(manifest);
   let done = 0;
   if (manifest.memory.bytes % CHUNK_SIZE !== 0) throw new Error("Invalid checkpoint memory size");
+  const needed = manifest.disks.reduce((sum, disk) => sum + disk.overlay.chunks.length * CHUNK_SIZE, manifest.kernel.bytes + manifest.memory.bytes);
+  const limit = options.maxBytes ?? DEFAULT_MAX_RESTORE_BYTES;
+  if (needed > limit) {
+    const mib = (bytes: number) => Math.ceil(bytes / 2 ** 20);
+    throw new Error(`This checkpoint needs ${mib(needed)} MiB of memory to restore, over this restore's ${mib(limit)} MiB limit`);
+  }
   const consumers: { hash: string; size: number; put: (data: Uint8Array) => void }[] = [];
   let total = 0;
   const receive = (hash: string, size: number, put: (data: Uint8Array) => void) => {
